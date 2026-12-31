@@ -97,6 +97,11 @@
     tr.dim { opacity: 0.32; }
     .hidden { display: none !important; }
     footer { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 1.6rem; }
+    .eco-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem; margin-top: 0.8rem; }
+    .eco-box { border: 1.5px solid var(--ink); border-radius: 14px 2px 14px 2px; padding: 1.15rem 1.3rem; background: #fcf9f0; box-shadow: 4px 4px 0px var(--sage); }
+    .eco-box.econ { box-shadow: 4px 4px 0px var(--ochre); }
+    .eco-num { font-size: 1.55rem; font-weight: bold; color: var(--ink); margin: 0.25rem 0; }
+    .eco-desc { font-size: 0.85rem; color: var(--muted); }
   </style>
 </head>
 
@@ -192,6 +197,23 @@
     </div>
   </div>
 
+<div class="card">
+    <h2>Ekološki i ekonomski kontekst za izabrani period (<span id="eco-period">svih 12 meseci</span>)</h2>
+    <p class="meta">Procena na osnovu emisionog faktora mreže (0,38 t CO₂/MWh) i prosečne otkupne cene energije iz vetra u Teksasu (45 USD/MWh):</p>
+    <div class="eco-grid">
+      <div class="eco-box">
+        <strong>Ekološki doprinos — Smanjenje emisije CO₂</strong>
+        <div class="eco-num" id="eco-co2">40.009,61 t CO₂</div>
+        <div class="eco-desc" id="eco-trees">Ekvivalent godišnjoj apsorpciji oko 1.818.619 stabala</div>
+      </div>
+      <div class="eco-box econ">
+        <strong>Ekonomski efekat — Tržišna vrednost energije</strong>
+        <div class="eco-num" id="eco-rev">4.737.982 USD</div>
+        <div class="eco-desc" id="eco-diff">Razlika (M1 − M2) za izabrani period: +15.834 USD</div>
+      </div>
+    </div>
+  </div>
+  
   <div class="card" style="overflow-x:auto;">
     <h2>Tabelarni pregled mesečne proizvodnje [MWh]</h2>
     <table>
@@ -302,7 +324,19 @@
         (show1 && show2 ? '<td>' + (diff >= 0 ? '+' : '') + fmt(diff) + '</td>' : '');
       tb.appendChild(tr);
     });
+const refEnergy = (mod === 'M2') ? s2 : s1;
+    const co2Tons = refEnergy * 0.38;
+    const trees = Math.round(co2Tons / 0.022);
+    const revenue = refEnergy * 45;
+    const diffRev = (s1 - s2) * 45;
 
+    document.getElementById('eco-period').textContent = document.getElementById('period-txt').textContent;
+    document.getElementById('eco-co2').textContent = fmt(co2Tons) + ' t CO₂';
+    document.getElementById('eco-trees').textContent = 'Ekvivalent godišnjoj apsorpciji oko ' + trees.toLocaleString('sr-RS') + ' stabala';
+    document.getElementById('eco-rev').textContent = Math.round(revenue).toLocaleString('sr-RS') + ' USD';
+    document.getElementById('eco-diff').textContent = (show1 && show2)
+      ? ('Razlika (M1 − M2) za izabrani period: ' + (diffRev >= 0 ? '+' : '') + Math.round(diffRev).toLocaleString('sr-RS') + ' USD')
+      : ('Prikaz za izabrani model (' + mod + ')');
     drawCanvas(act, show1, show2);
   }
 
